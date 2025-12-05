@@ -50,7 +50,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ content, method, onDownlo
             </div>
 
             <div className="relative">
-                <div className="absolute top-3 right-3 flex gap-2">
+                <div className="absolute top-3 right-3 flex gap-2 z-10">
                     <button
                         onClick={onCopy}
                         className="

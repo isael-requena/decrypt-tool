@@ -162,7 +162,7 @@ export function decryptText(encryptedText: string, customPassword?: string): Dec
     const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
 
     if (lines.length > 1) {
-        console.log(`Detectadas ${lines.length} líneas de texto encriptado. Procesando cada una...`);
+        // console.log(`Detectadas ${lines.length} líneas de texto encriptado. Procesando cada una...`);
 
         const results: string[] = [];
         let successCount = 0;
@@ -177,7 +177,7 @@ export function decryptText(encryptedText: string, customPassword?: string): Dec
                 if (detectedMethod === 'unknown') {
                     detectedMethod = lineResult.method;
                 }
-                console.log(`✓ Línea ${i + 1}/${lines.length} desencriptada con ${lineResult.method}`);
+                // console.log(`✓ Línea ${i + 1}/${lines.length} desencriptada con ${lineResult.method}`);
             } else {
                 results.push(`[ERROR: No se pudo desencriptar la línea ${i + 1}]`);
                 console.log(`✗ Línea ${i + 1}/${lines.length} no pudo ser desencriptada`);
@@ -204,7 +204,7 @@ export function decryptText(encryptedText: string, customPassword?: string): Dec
     const singleResult = decryptSingleLine(text, customPassword);
 
     if (singleResult.success) {
-        console.log(`✓ Desencriptado con ${singleResult.method}`);
+        // console.log(`✓ Desencriptado con ${singleResult.method}`);
         return {
             success: true,
             content: singleResult.content,
@@ -214,7 +214,7 @@ export function decryptText(encryptedText: string, customPassword?: string): Dec
 
     // Si proporcionó contraseña pero falló
     if (customPassword && customPassword.trim().length > 0) {
-        console.log('✗ Ningún método funcionó con la contraseña proporcionada');
+        // console.log('✗ Ningún método funcionó con la contraseña proporcionada');
         return {
             success: false,
             content: '',

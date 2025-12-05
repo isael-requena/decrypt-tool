@@ -18,8 +18,9 @@ function App() {
   const [copied, setCopied] = useState(false);
   const [customPassword, setCustomPassword] = useState('');
 
-  // Referencia para scroll automático
+  // Referencia para scroll automático y foco
   const processingRef = useRef<HTMLDivElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const scrollToSection = (element: HTMLElement | null) => {
     if (element) {
@@ -66,8 +67,16 @@ function App() {
   const handleFileSelect = useCallback(async (file: File) => {
     const text = await file.text();
     setInputText(text);
-    await processDecryption(text, customPassword || undefined);
-  }, [processDecryption, customPassword]);
+
+    // En lugar de procesar inmediatamente, hacemos foco en el input de contraseña
+    // para que el usuario pueda ingresarla si la tiene.
+    setTimeout(() => {
+      if (passwordInputRef.current) {
+        passwordInputRef.current.focus();
+        passwordInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
+  }, []);
 
   const handleDecrypt = useCallback(() => {
     if (inputText.trim()) {
@@ -75,12 +84,19 @@ function App() {
     }
   }, [inputText, processDecryption, customPassword]);
 
-  // Manejador para cuando el usuario deja de escribir (blur)
+  // Manejador para cuando el usuario deja de escribir en el texto principal
   const handleBlur = useCallback(() => {
     if (inputText.trim() && !result && !isProcessing) {
       processDecryption(inputText, customPassword || undefined);
     }
   }, [inputText, result, isProcessing, processDecryption, customPassword]);
+
+  // Manejador para cuando se sale del input de contraseña
+  const handlePasswordBlur = useCallback(() => {
+    if (inputText.trim() && !isProcessing) {
+      processDecryption(inputText, customPassword || undefined);
+    }
+  }, [inputText, isProcessing, processDecryption, customPassword]);
 
   // Manejador para la tecla Enter en el input de contraseña
   const handlePasswordKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -221,16 +237,18 @@ function App() {
 
             <div className="relative">
               <input
+                ref={passwordInputRef}
                 type="text"
                 value={customPassword}
                 onChange={(e) => setCustomPassword(e.target.value)}
                 onKeyDown={handlePasswordKeyDown}
+                onBlur={handlePasswordBlur}
                 placeholder="Ingresa la contraseña..."
                 className="
                   w-full p-4 pr-44
                   bg-black/30 backdrop-blur-sm
-                  border border-white/20 
-                  rounded-xl 
+                  border border-white/20
+                  rounded-xl
                   text-white placeholder-white/40
                   focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-transparent
                   transition-all duration-300
